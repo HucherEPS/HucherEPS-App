@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Basket - EPS</title>
+<style>
+:root {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #334155;
+  --border: #475569;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f97316;
+  --accent-2: #38bdf8;
+  --green: #22c55e;
+  --yellow: #eab308;
+  --red: #ef4444;
+  --purple: #a855f7;
+  --court: #c27d38;
+  --radius: clamp(6px, 1vw, 12px);
+  --fs-xs: clamp(0.65rem, 1.02vw, 0.78rem);
+  --fs-sm: clamp(0.76rem, 1.25vw, 0.92rem);
+  --fs-md: clamp(0.88rem, 1.5vw, 1.08rem);
+  --fs-lg: clamp(1.05rem, 2vw, 1.4rem);
+  --fs-xl: clamp(1.35rem, 2.8vw, 2.1rem);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+.app-shell { display: flex; flex-direction: column; width: 100%; height: 100dvh; }
+
+/* Top Navigation */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 6px 12px;
+  background: #0b1120; border-bottom: 1px solid var(--border);
+  flex-shrink: 0; min-height: 46px;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: var(--fs-md); white-space: nowrap; }
+.brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+.nav-tabs { display: flex; gap: 4px; flex: 1; justify-content: center; max-width: 680px; }
+.nav-tab {
+  flex: 1; padding: 7px 8px; border: 1px solid transparent;
+  background: var(--surface); color: var(--muted);
+  border-radius: var(--radius); font-weight: 700; font-size: var(--fs-xs);
+  cursor: pointer; transition: 0.15s; text-align: center; white-space: nowrap;
+}
+.nav-tab.active { background: var(--accent); color: #fff; border-color: #fdba74; }
+.nav-actions { display: flex; gap: 6px; align-items: center; }
+.icon-btn {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 6px 10px; font-size: var(--fs-xs);
+  font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.icon-btn:active { transform: scale(0.96); }
+.icon-btn.danger { background: #7f1d1d; border-color: var(--red); }
+
+.tab-panel { display: none; flex: 1; min-height: 0; }
+.tab-panel.active { display: flex; flex-direction: column; }
+
+/* TAB 1: MATCH */
+#tab-match { overflow: hidden; padding: 6px 8px; gap: 5px; position: relative; }
+#tab-match.flash-red { animation: redFlash 0.5s infinite alternate; }
+@keyframes redFlash {
+  from { box-shadow: inset 0 0 0 6px rgba(239,68,68,0.2); background: var(--bg); }
+  to { box-shadow: inset 0 0 60px 16px rgba(239,68,68,0.85); background: #450a0a; }
+}
+
+.scoreboard {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 5px 10px; flex-shrink: 0;
+}
+.sb-team {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,0.04);
+}
+.sb-team.right { flex-direction: row-reverse; text-align: right; }
+.sb-team-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sb-club-name { font-weight: 800; font-size: var(--fs-md); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-sub { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--muted); }
+.sb-team.right .sb-sub { justify-content: flex-end; }
+.foul-pill { padding: 1px 6px; border-radius: 99px; font-weight: 800; background: var(--surface-2); color: var(--text); }
+.foul-pill.warn { background: var(--yellow); color: #000; }
+.foul-pill.bonus { background: var(--red); color: #fff; }
+.sb-score {
+  font-size: var(--fs-xl); font-weight: 900; font-variant-numeric: tabular-nums;
+  min-width: 44px; text-align: center; color: #fff;
+  background: #020617; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--border);
+}
+.sb-undo {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 7px; font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
+}
+.sb-center { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sb-meta-row { display: flex; align-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: 700; }
+.badge { padding: 2px 7px; border-radius: 99px; font-size: var(--fs-xs); font-weight: 800; background: var(--surface-2); color: var(--text); }
+.badge.purple { background: var(--purple); color: #fff; }
+.badge.green { background: var(--green); color: #052e16; }
+.badge.orange { background: var(--accent); color: #fff; }
+.timer-display {
+  font-size: clamp(1.25rem, 2.6vw, 1.9rem); font-weight: 900; font-variant-numeric: tabular-nums;
+  letter-spacing: 1px; background: #020617; color: #38bdf8; padding: 1px 14px;
+  border-radius: 8px; border: 2px solid #0ea5e9; line-height: 1.15;
+}
+.timer-display.running { color: #4ade80; border-color: #22c55e; }
+.timer-display.countdown { color: #f87171; border-color: #ef4444; }
+.timer-controls { display: flex; gap: 4px; flex-wrap: nowrap; }
+.t-btn { padding: 4px 8px; border-radius: 6px; border: none; font-weight: 800; font-size: var(--fs-xs); cursor: pointer; color: #fff; background: var(--surface-2); }
+.t-btn.play { background: var(--green); color: #052e16; }
+.t-btn.pause { background: var(--yellow); color: #000; }
+.t-btn.extra { background: #0284c7; }
+.t-btn.next { background: var(--accent); }
+
+/* Horizontal Benches Bar */
+.benches-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0; }
+.bench {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 4px 6px;
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+.bench-header { font-size: var(--fs-xs); font-weight: 800; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.bench-list { display: flex; flex-direction: row; gap: 5px; overflow-x: auto; padding-bottom: 2px; min-height: 52px; align-items: center; }
+.bench-list .player-card { width: clamp(94px, 12vw, 128px); flex-shrink: 0; }
+
+/* Full-Width Court */
+.court-wrap {
+  flex: 1; min-height: 0; width: 100%;
+  position: relative; border-radius: var(--radius);
+  border: 2px solid #fed7aa; background: var(--court);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+.court-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.court-slots {
+  position: relative; z-index: 2; width: 100%; height: 100%;
+  display: grid; grid-template-columns: 1fr 1fr; padding: 8px; gap: 10px;
+}
+.half-court {
+  display: grid; gap: 6px; align-content: space-around; justify-items: center;
+  grid-template-columns: 1fr 1fr;
+}
+
+.slot-zone {
+  width: clamp(100px, 15vw, 166px);
+  min-height: clamp(60px, 9.8dvh, 90px);
+  border: 2px dashed rgba(255,255,255,0.5);
+  border-radius: 10px; background: rgba(15,23,42,0.28);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: 0.15s; cursor: pointer; position: relative; padding: 3px;
+}
+.slot-zone.highlight { border-color: #fde047; background: rgba(250,204,21,0.28); transform: scale(1.03); }
+.slot-role-tag {
+  font-size: clamp(0.56rem, 0.82vw, 0.68rem); font-weight: 800; color: #fff7ed;
+  background: rgba(15,23,42,0.75); padding: 1px 5px; border-radius: 4px;
+  margin-bottom: 2px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.slot-empty-label { font-size: var(--fs-xs); color: rgba(255,255,255,0.85); font-weight: 700; text-align: center; pointer-events: none; padding: 2px; }
+
+/* Player Card & Animations */
+.player-card {
+  position: relative; width: 100%;
+  background: #0f172a; border: 2px solid var(--border); border-left-width: 6px;
+  border-radius: 8px; padding: 4px 6px 5px 6px; cursor: pointer; user-select: none;
+  display: flex; flex-direction: column; gap: 2px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4); transition: transform 0.12s, border-color 0.12s;
+}
+.player-card:active { transform: scale(0.97); }
+.player-card.selected { border-color: #fde047 !important; box-shadow: 0 0 0 3px rgba(250,204,21,0.5); }
+.player-card.excluded { opacity: 0.85; background: #450a0a; border-color: var(--red); }
+.player-card.disabled-team {
+  opacity: 0.35; filter: grayscale(1); cursor: not-allowed; border-style: dashed;
+}
+
+@keyframes orangeWarnBlink {
+  0%, 100% { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249,115,22,0.85), inset 0 0 12px rgba(249,115,22,0.4); }
+  50% { border-color: #fdba74; box-shadow: 0 0 14px 4px rgba(251,146,60,0.95); }
+}
+.player-card.excl-warning { animation: orangeWarnBlink 0.55s infinite; background: #431407; }
+@keyframes greenReturnFlash {
+  0% { border-color: #22c55e; box-shadow: 0 0 0 5px rgba(34,197,94,0.95), 0 0 24px #22c55e; background: #052e16; transform: scale(1.05); }
+  100% { border-color: var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.4); background: #0f172a; transform: scale(1); }
+}
+.player-card.excl-return { animation: greenReturnFlash 1.4s ease-out forwards; }
+
+.p-name { font-weight: 800; font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 16px; }
+.p-stats { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; font-size: clamp(0.6rem, 0.88vw, 0.72rem); color: #cbd5e1; font-weight: 700; padding-right: 20px; }
+.p-stat-foul { color: #fde047; }
+.p-stat-foul.danger { color: #f87171; }
+.p-grave-badge { background: var(--red); color: #fff; font-weight: 900; padding: 0 4px; border-radius: 4px; font-size: 0.65rem; }
+.p-excl-badge {
+  position: absolute; top: 2px; right: 20px;
+  background: var(--red); color: #fff; font-size: 0.64rem; font-weight: 900;
+  padding: 1px 4px; border-radius: 4px; font-variant-numeric: tabular-nums;
+}
+.player-card.excl-warning .p-excl-badge { background: #f97316; }
+
+/* Quick Sub / Return to Bench Button (bottom-right) */
+.p-sub-btn {
+  position: absolute; bottom: 2px; right: 2px;
+  width: 22px; height: 22px; border-radius: 5px;
+  background: rgba(51,65,85,0.92); border: 1px solid var(--border);
+  color: #fff; font-size: 0.75rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 4;
+}
+.p-sub-btn:hover { background: var(--accent); border-color: #fdba74; }
+
+.captain-sash { position: absolute; top: 0; right: 0; width: 18px; height: 18px; pointer-events: none; border-top-right-radius: 6px; overflow: hidden; }
+.tactical-badge {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  padding: 1px 6px; border-radius: 99px; font-size: 0.68rem; font-weight: 900;
+  display: flex; align-items: center; gap: 3px; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.65); z-index: 3;
+}
+.tactical-badge.malus { background: var(--red); color: #fff; }
+.tactical-badge.bonus { background: var(--green); color: #052e16; }
+
+.match-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 4px 10px; font-size: var(--fs-xs); flex-shrink: 0;
+}
+
+/* Secondary Scrollable Tabs */
+.scroll-tab { overflow-y: auto; padding: 14px; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { font-size: var(--fs-lg); color: #fff; display: flex; align-items: center; gap: 8px; }
+.card h3 { font-size: var(--fs-md); color: var(--accent-2); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+
+.form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
+.field label { font-size: var(--fs-xs); color: var(--muted); font-weight: 700; }
+input[type="text"], input[type="date"], input[type="number"], select {
+  background: #0f172a; color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 7px 9px; font-size: var(--fs-sm);
+}
+.btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 800; font-size: var(--fs-sm); cursor: pointer; color: #fff; background: var(--accent); }
+.btn.secondary { background: var(--surface-2); border: 1px solid var(--border); }
+.btn.green { background: var(--green); color: #052e16; }
+.btn.red { background: var(--red); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); }
+th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; }
+th { background: #0f172a; color: var(--muted); font-weight: 800; }
+.grp-shot { border-left: 2px solid var(--accent-2) !important; border-right: 2px solid var(--accent-2) !important; }
+.grp-made { border-left: 2px solid var(--green) !important; border-right: 2px solid var(--green) !important; }
+.grp-foul { border-left: 2px solid var(--yellow) !important; border-right: 2px solid var(--yellow) !important; }
+.cell-foul-warn { background: rgba(234,179,8,0.22); color: #fde047; font-weight: 800; }
+.cell-foul-danger { background: rgba(239,68,68,0.28); color: #fca5a5; font-weight: 900; }
+.cell-purple { background: rgba(168,85,247,0.28); color: #e9d5ff; font-weight: 900; }
+.ratio-btn { background: #0f172a; color: var(--accent-2); border: 1px solid var(--accent-2); border-radius: 6px; padding: 3px 7px; font-weight: 800; cursor: pointer; }
+
+/* Paramétrage Cards */
+.param-box {
+  border: 2px solid var(--green); border-radius: 10px; padding: 10px;
+  background: rgba(34,197,94,0.12); display: flex; flex-direction: column; gap: 8px; transition: 0.15s;
+}
+.param-box.sd-active { border-color: var(--purple); background: rgba(168,85,247,0.18); }
+.param-box.inactive { border-color: var(--border); background: rgba(148,163,184,0.08); opacity: 0.55; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+  background: #0f172a; color: #fff; font-size: 1.05rem; font-weight: 900; cursor: pointer;
+}
+.stepper span { font-size: 1rem; font-weight: 900; min-width: 48px; text-align: center; }
+
+/* Tactical Drag & Drop */
+.tac-pool { display: flex; flex-wrap: wrap; gap: 8px; }
+.tac-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 8px; font-size: var(--fs-xs); font-weight: 800;
+  cursor: grab; user-select: none; border: 2px solid transparent; transition: 0.15s;
+}
+.tac-chip.bonus { background: rgba(34,197,94,0.18); border-color: var(--green); color: #bbf7d0; }
+.tac-chip.malus { background: rgba(239,68,68,0.18); border-color: var(--red); color: #fecaca; }
+.tac-chip.disabled-opt { opacity: 0.35; border-style: dashed; cursor: not-allowed; }
+.tac-chip.used { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
+.tac-chip.selected-chip { box-shadow: 0 0 0 3px #fde047; }
+.tac-chip .toggle-mini {
+  background: rgba(0,0,0,0.45); color: #fff; border: none; border-radius: 4px;
+  padding: 2px 5px; font-size: 0.65rem; cursor: pointer;
+}
+.tac-players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.tac-player-drop {
+  border: 2px dashed var(--border); border-radius: 10px; padding: 8px;
+  background: #0f172a; display: flex; flex-direction: column; gap: 6px; transition: 0.15s;
+}
+.tac-player-drop.over { border-color: #fde047; background: rgba(250,204,21,0.12); }
+
+/* Fouls */
+.foul-cat-title { font-size: var(--fs-sm); font-weight: 800; color: var(--accent-2); margin: 6px 0 4px; }
+.foul-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+.foul-card {
+  position: relative;
+  display: flex; align-items: center; gap: 8px; padding: 8px 26px 8px 8px;
+  border-radius: 8px; border: 2px solid var(--green); background: rgba(34,197,94,0.1);
+  cursor: pointer; transition: 0.15s; text-align: left; color: var(--text);
+}
+.foul-card.grave { border-color: var(--red); background: rgba(239,68,68,0.12); }
+.foul-card.inactive { border-color: var(--border); background: rgba(148,163,184,0.06); opacity: 0.45; }
+.foul-svg { width: 38px; height: 38px; flex-shrink: 0; background: #0f172a; border-radius: 6px; padding: 2px; border: 1px solid var(--border); }
+.foul-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.foul-info strong { font-size: var(--fs-xs); line-height: 1.2; }
+.foul-info small { font-size: 0.65rem; color: var(--muted); line-height: 1.15; }
+.info-circle-btn {
+  position: absolute; top: 5px; right: 5px;
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 1.5px solid var(--accent-2); background: #0f172a; color: var(--accent-2);
+  font-size: 0.72rem; font-weight: 900; font-style: italic;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 2;
+}
+.info-circle-btn:hover { background: var(--accent-2); color: #0f172a; }
+
+/* Toasts & Modals */
+.center-toast {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+  background: rgba(15,23,42,0.96); color: #fff; border: 3px solid var(--accent);
+  border-radius: 16px; padding: 18px 28px; font-size: var(--fs-lg); font-weight: 900;
+  text-align: center; z-index: 2000; pointer-events: none; opacity: 0; transition: 0.2s;
+  max-width: 88vw; box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+}
+.center-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.center-toast.purple { border-color: var(--purple); background: #2e1065; }
+.center-toast.red { border-color: var(--red); background: #450a0a; }
+.center-toast.green { border-color: var(--green); background: #052e16; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(2,6,23,0.78);
+  display: none; align-items: center; justify-content: center; z-index: 1500; padding: 12px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
+  padding: 16px; width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 12px; box-shadow: 0 16px 50px rgba(0,0,0,0.75);
+}
+.modal-title { font-size: var(--fs-lg); font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.act-btn {
+  padding: 12px 10px; border-radius: 10px; border: 2px solid transparent;
+  font-weight: 900; font-size: var(--fs-sm); cursor: pointer; color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.act-btn.miss { background: #1e3a8a; border-color: #60a5fa; }
+.act-btn.made { background: #15803d; border-color: #4ade80; }
+.act-btn.foul { background: #a16207; border-color: #facc15; }
+.act-btn.foul-lf { background: #c2410c; border-color: #fb923c; grid-column: span 2; }
+.act-btn.grave { background: #991b1b; border-color: #f87171; }
+.act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.ft-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0f172a; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+.rotation-banner { padding: 12px; border-radius: 10px; font-weight: 800; text-align: center; background: var(--surface-2); border: 2px solid var(--border); }
+.rotation-banner.done { background: rgba(34,197,94,0.2); border-color: var(--green); color: #86efac; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="#f97316" stroke="#fff7ed" stroke-width="2"/>
+        <path d="M2 18h32M18 2v32M7 6.5c5.5 6.5 5.5 16.5 0 23M29 6.5c-5.5 6.5-5.5 16.5 0 23" stroke="#1e293b" stroke-width="2"/>
+      </svg>
+      <span>Basket - EPS</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="match">1. Match</button>
+      <button class="nav-tab" data-tab="groupe">2. Groupe &amp; Rotations</button>
+      <button class="nav-tab" data-tab="param">3. Paramétrage</button>
+      <button class="nav-tab" data-tab="bilan">4. Bilan</button>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="btn-export-csv" title="Exporter en CSV">CSV</button>
+      <button class="icon-btn danger" id="btn-reset-all" title="Réinitialiser">Reset</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: MATCH -->
+  <section id="tab-match" class="tab-panel active">
+    <div class="scoreboard">
+      <div class="sb-team left">
+        <div class="sb-team-info">
+          <div class="sb-club-name" id="sb-name-a">Club A</div>
+          <div class="sb-sub">
+            <span id="sb-eq-a">Éq. 1</span>
+            <span class="foul-pill" id="sb-fouls-a">Fautes: 0</span>
+          </div>
+        </div>
+        <button class="sb-undo" id="undo-a" title="Annuler dernière action">↩</button>
+        <div class="sb-score" id="sb-score-a">0</div>
+      </div>
+
+      <div class="sb-center">
+        <div class="sb-meta-row">
+          <span class="badge orange" id="sb-half">MT 1</span>
+          <span class="badge" id="sb-format">3v3</span>
+          <span class="badge purple" id="sb-sd-badge" style="display:none;">💀 Mort subite</span>
+        </div>
+        <div class="timer-display" id="timer-display">05:00</div>
+        <div class="timer-controls">
+          <button class="t-btn play" id="btn-play">▶ Play</button>
+          <button class="t-btn pause" id="btn-pause">⏸</button>
+          <button class="t-btn" id="btn-reset-timer">↺</button>
+          <button class="t-btn extra" id="btn-extra">+10s</button>
+          <button class="t-btn next" id="btn-end-half">Fin MT</button>
+        </div>
+      </div>
+
+      <div class="sb-team right">
+        <div class="sb-team-info">
+          <div class="sb-club-name" id="sb-name-b">Club B</div>
+          <div class="sb-sub">
+            <span class="foul-pill" id="sb-fouls-b">Fautes: 0</span>
+            <span id="sb-eq-b">Éq. 1</span>
+          </div>
+        </div>
+        <button class="sb-undo" id="undo-b" title="Annuler dernière action">↩</button>
+        <div class="sb-score" id="sb-score-b">0</div>
+      </div>
+    </div>
+
+    <div class="benches-row">
+      <aside class="bench" id="bench-a">
+        <div class="bench-header"><span id="bench-title-a">Banc A</span><span id="bench-count-a">0</span></div>
+        <div class="bench-list" id="bench-list-a"></div>
+      </aside>
+      <aside class="bench" id="bench-b">
+        <div class="bench-header"><span id="bench-title-b">Banc B</span><span id="bench-count-b">0</span></div>
+        <div class="bench-list" id="bench-list-b"></div>
+      </aside>
+    </div>
+
+    <div class="court-wrap">
+      <svg class="court-svg" viewBox="0 0 900 420" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="8" y="8" width="884" height="404" fill="none" stroke="#fff7ed" stroke-width="4"/>
+        <line x1="450" y1="8" x2="450" y2="412" stroke="#fff7ed" stroke-width="3"/>
+        <circle cx="450" cy="210" r="54" fill="none" stroke="#fff7ed" stroke-width="3"/>
+        <rect x="8" y="135" width="160" height="150" fill="rgba(234,88,12,0.35)" stroke="#fff7ed" stroke-width="3"/>
+        <circle cx="168" cy="210" r="50" fill="none" stroke="#fff7ed" stroke-width="3"/>
+        <path d="M8 42 H115 A170 170 0 0 1 115 378 H8" fill="none" stroke="#fff7ed" stroke-width="3"/>
+        <circle cx="42" cy="210" r="10" fill="none" stroke="#fff7ed" stroke-width="3"/>
+        <rect x="732" y="135" width="160" height="150" fill="rgba(234,88,12,0.35)" stroke="#fff7ed" stroke-width="3"/>
+        <circle cx="732" cy="210" r="50" fill="none" stroke="#fff7ed" stroke-width="3"/>
+        <path d="M892 42 H785 A170 170 0 0 0 785 378 H892" fill="none" stroke="#fff7ed" stroke-width="3"/>
+        <circle cx="858" cy="210" r="10" fill="none" stroke="#fff7ed" stroke-width="3"/>
+      </svg>
+      <div class="court-slots">
+        <div class="half-court" id="court-a"></div>
+        <div class="half-court" id="court-b"></div>
+      </div>
+    </div>
+
+    <div class="match-footer">
+      <span id="match-status-hint">Touchez un joueur du banc puis le poste voulu (ou glissez-déposez). 🔄 renvoie un joueur au banc.</span>
+      <span id="match-lock-indicator" class="badge">🔒 Chrono à l'arrêt</span>
+    </div>
+  </section>
+
+  <!-- TAB 2: GROUPE & ROTATIONS -->
+  <section id="tab-groupe" class="tab-panel scroll-tab">
+    <div class="card">
+      <h2>Informations de la séance</h2>
+      <div class="form-row">
+        <div class="field"><label>Date</label><input type="date" id="meta-date"></div>
+        <div class="field"><label>Leçon / Thème</label><input type="text" id="meta-theme" placeholder="Ex : Attaque placée et arbitrage"></div>
+        <div class="field">
+          <label>Format de jeu</label>
+          <select id="meta-format"><option value="3">3v3</option><option value="4">4v4</option><option value="5">5v5</option></select>
+        </div>
+        <div class="field"><label>Durée mi-temps (minutes)</label><input type="number" id="meta-duration-min" min="1" max="20" step="0.5" value="5"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2>Clubs &amp; Effectifs (max 4 clubs, 6 à 10 élèves / club)</h2>
+        <button class="btn secondary" id="btn-add-club">+ Ajouter un club</button>
+      </div>
+      <p style="font-size:var(--fs-xs);color:var(--muted);">Cochez la présence du jour (✓). Un seul capitaine Fille et un seul capitaine Garçon par club.</p>
+      <div class="grid-2" id="clubs-container"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2>Rotations &amp; Ronde à l'italienne</h2>
+        <div class="form-row">
+          <label style="display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:700;">
+            <input type="checkbox" id="chk-italian" checked> Mode Ronde à l'italienne (MT1: Éq.1 / MT2: Éq.2)
+          </label>
+          <button class="btn green" id="btn-gen-rotations">Générer les rencontres</button>
+        </div>
+      </div>
+      <div id="rotation-status-banner" class="rotation-banner">Aucune rotation générée.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Rencontre</th><th>Arbitres / Tables</th><th>Statut</th><th>Action</th></tr></thead>
+          <tbody id="rotations-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PARAMÉTRAGE -->
+  <section id="tab-param" class="tab-panel scroll-tab">
+    <div class="card">
+      <h2>Pondération &amp; Activation des tirs</h2>
+      <p style="font-size:var(--fs-xs);color:var(--muted);">Vert = actif sur l'écran de match | Gris = masqué. Ajustez les points de 1 à 10.</p>
+      <div class="grid-3" id="param-shots-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Mode Mort subite 💀 (critères multiples)</h2>
+      <p style="font-size:var(--fs-xs);color:var(--muted);">Activez un ou plusieurs critères (violet = actif) et définissez le seuil de déclenchement en dessous.</p>
+      <div class="grid-4" id="param-sd-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Équilibrage tactique ⚖️ (Tous les joueurs présents)</h2>
+      <p style="font-size:var(--fs-xs);color:var(--muted);">Glissez-déposez un bonus (vert) ou malus (rouge) sur la carte d'un joueur présent (ou touchez puis touchez le joueur). L'icône s'affiche directement sur le terrain.</p>
+      <div class="tac-pool" id="tac-pool"></div>
+      <div id="tac-clubs-wrapper"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fautes &amp; Gestuelle d'arbitrage (FFBB)</h2>
+      <p style="font-size:var(--fs-xs);color:var(--muted);">Touchez une case pour l'activer/désactiver. Appuyez sur le bouton <strong>ⓘ</strong> en haut à droite pour lire la définition complète de la faute.</p>
+      <div id="foul-categories-container"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: BILAN -->
+  <section id="tab-bilan" class="tab-panel scroll-tab">
+    <div class="card">
+      <h2>Synthèse par club</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Club</th><th>Matchs joués</th><th>Victoires</th><th>Points marqués</th><th>Fautes totales</th></tr></thead>
+          <tbody id="bilan-clubs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2>Statistiques détaillées par élève</h2>
+        <select id="bilan-filter-match" style="max-width:260px;"><option value="all">Cumul de toutes les rencontres</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Club</th><th>Élève</th><th>Équilibrage</th>
+              <th class="grp-shot">Tirs (1/2/3)</th>
+              <th class="grp-made">Paniers (Pts)</th>
+              <th class="grp-foul">Fautes</th>
+              <th>Réussite (clic)</th>
+            </tr>
+          </thead>
+          <tbody id="bilan-players-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historique des rencontres</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rencontre</th><th>MT 1</th><th>MT 2</th><th>Score Total</th><th>Notes / Spécial</th><th>Action</th></tr></thead>
+          <tbody id="bilan-history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="center-toast" id="center-toast"></div>
+
+<!-- ACTION MODAL -->
+<div class="modal-backdrop" id="action-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="am-player-name">Élève</span>
+      <button class="icon-btn" id="am-close">✕</button>
+    </div>
+    <div id="am-tactical-info" style="font-size:var(--fs-xs);color:#fde047;display:none;"></div>
+    <div class="action-grid" id="am-buttons"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;">
+      <button class="btn secondary" id="am-to-bench">🔄 Retour au banc</button>
+      <button class="btn secondary" id="am-cancel">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- FREE THROW MODAL -->
+<div class="modal-backdrop" id="ft-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span>🏀 Phase de Lancers Francs</span>
+      <button class="icon-btn" id="ft-close">✕</button>
+    </div>
+    <p id="ft-reason" style="font-size:var(--fs-sm);color:#fde047;font-weight:700;"></p>
+    <div class="form-row">
+      <div class="field"><label>Tireur (équipe bénéficiaire)</label><select id="ft-shooter"></select></div>
+      <div class="field" style="max-width:130px;">
+        <label>Nb de lancers</label>
+        <select id="ft-count"><option value="1">1 lancer</option><option value="2" selected>2 lancers</option><option value="3">3 lancers</option></select>
+      </div>
+    </div>
+    <div id="ft-rows" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn green" id="ft-validate">Valider les lancers francs</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="cm-title">Confirmation requise</div>
+    <p id="cm-message" style="font-size:var(--fs-md);line-height:1.45;"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn red" id="cm-undo">Annuler la dernière action</button>
+      <button class="btn green" id="cm-ok">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOUL INFO MODAL -->
+<div class="modal-backdrop" id="foul-info-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="fi-title">Détail de la faute</span>
+      <button class="icon-btn" id="fi-close">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div id="fi-svg"></div>
+      <div id="fi-gesture" style="font-size:var(--fs-sm);color:var(--accent-2);font-weight:800;"></div>
+    </div>
+    <p id="fi-desc" style="font-size:var(--fs-sm);line-height:1.5;color:var(--text);"></p>
+  </div>
+</div>
+
+<!-- RATIO DETAIL POPUP -->
+<div class="modal-backdrop" id="ratio-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="rm-title">Détail des tirs</span>
+      <button class="icon-btn" id="rm-close">✕</button>
+    </div>
+    <div id="rm-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'basket_eps_v4';
+  const COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+
+  const ROLE_NAMES = {
+    3: ['Créateur (Meneur/Arrière)', 'Ailier polyvalent', 'Intérieur-Ailier'],
+    4: ['Meneur/Arrière', 'Ailier polyvalent 1', 'Ailier polyvalent 2', 'Intérieur mobile'],
+    5: ['Meneur', 'Arrière', 'Ailier', 'Ailier fort', 'Pivot']
+  };
+
+  const TACTICAL_ITEMS = [
+    { key: 'malus_no2', icon: '🚫2️⃣', label: 'Pas de tir 2pts', kind: 'malus' },
+    { key: 'malus_nodribble', icon: '🚫🏀', label: 'Pas de dribble', kind: 'malus' },
+    { key: 'malus_nomove', icon: '🦶🚫', label: 'Pas de dépl. sans dribble', kind: 'malus' },
+    { key: 'malus_bounce', icon: '⬇️🏀', label: 'Passes en rebond', kind: 'malus' },
+    { key: 'malus_foulout', icon: '⏱️❌', label: 'Faute = sortie 1m/2m', kind: 'malus' },
+    { key: 'bonus_walk', icon: '🏃✅', label: 'Dépl. sans dribble OK', kind: 'bonus' },
+    { key: 'bonus_nodef', icon: '🛡️🚫', label: 'Pas de défense', kind: 'bonus' },
+    { key: 'bonus_double', icon: '✖️2️⃣', label: 'Score x2', kind: 'bonus' },
+    { key: 'bonus_foul1m', icon: '🛡️⏱️', label: 'Faute subie = Sortie du fautif : 1min', kind: 'bonus' }
+  ];
+
+  function gestureSVG(code) {
+    const base = '<circle cx="20" cy="8" r="4" fill="#f8fafc"/><path d="M20 12v11" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>';
+    const map = {
+      marcher: `${base}<circle cx="14" cy="18" r="3" fill="none" stroke="#38bdf8" stroke-width="2"/><circle cx="26" cy="18" r="3" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="M12 15a5 5 0 0 1 16 0" fill="none" stroke="#fde047" stroke-width="1.5"/>`,
+      dribble: `${base}<path d="M10 16h7M23 20h7M13 13v6M27 17v6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`,
+      porter: `${base}<path d="M20 16l8 2c2 0 2 4-1 4" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="M26 14a5 5 0 0 1 4 6" fill="none" stroke="#fde047" stroke-width="1.5"/>`,
+      sec3: `${base}<path d="M20 15l9-4M29 11l3-3M29 11l4 0M29 11l3 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`,
+      sec5: `${base}<path d="M20 15l8-5" stroke="#38bdf8" stroke-width="2"/><text x="27" y="13" fill="#fde047" font-size="9" font-weight="900">5</text>`,
+      sec8: `${base}<path d="M12 12l8 3 8-3" stroke="#38bdf8" stroke-width="2"/><text x="26" y="13" fill="#fde047" font-size="9" font-weight="900">8</text>`,
+      sec24: `${base}<path d="M20 15l6-3-3 5" fill="none" stroke="#38bdf8" stroke-width="2"/><text x="24" y="12" fill="#fde047" font-size="8" font-weight="900">24</text>`,
+      zone: `${base}<path d="M10 18h20M10 18l4-3M10 18l4 3" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`,
+      pied: `${base}<path d="M20 23l-4 9M20 23l4 9M12 20l10 10" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`,
+      sortie: `${base}<path d="M8 16h24M28 13l4 3-4 3" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`,
+      tenir: `${base}<path d="M14 20l6-3 6 3" stroke="#facc15" stroke-width="2.5"/><circle cx="20" cy="21" r="3" fill="#facc15"/>`,
+      pousser: `${base}<path d="M20 16l9-2M20 19l9 2M30 14v8" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>`,
+      passage: `${base}<path d="M12 18h8M22 14v8" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="18" r="2.5" fill="#facc15"/>`,
+      mains: `${base}<path d="M13 19l7-2 7-4" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>`,
+      blocage: `${base}<path d="M20 15l-7 4 4 4M20 15l7 4-4 4" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>`,
+      coude: `${base}<path d="M20 16l-8 1 4 4M20 16l8 1-4 4" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>`,
+      antisportive: `${base}<path d="M16 14l4-10 4 10" fill="none" stroke="#ef4444" stroke-width="2.5"/><circle cx="20" cy="5" r="2.5" fill="#ef4444"/>`,
+      technique: `${base}<path d="M13 17h14M20 17v9" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>`,
+      disqualifiante: `${base}<path d="M12 6l4 9M28 6l-4 9" stroke="#ef4444" stroke-width="2.5"/><circle cx="12" cy="6" r="2.5" fill="#ef4444"/><circle cx="28" cy="6" r="2.5" fill="#ef4444"/>`
+    };
+    return `<svg class="foul-svg" viewBox="0 0 40 36" aria-hidden="true">${map[code] || base}</svg>`;
+  }
+
+  const DEFAULT_FOULS = [
+    { id: 'marcher', cat: 'Violations', label: 'Marcher', desc: 'Rotation des poings', detail: 'Le porteur de balle effectue plus de deux appuis sans dribbler ou déplace son pied de pivot avant de lâcher le ballon. Remise en jeu pour l\'adversaire.', active: true, grave: false },
+    { id: 'dribble', cat: 'Violations', label: 'Reprise de dribble', desc: 'Battement alternatif', detail: 'Le joueur dribble, arrête son dribble en tenant le ballon à une ou deux mains, puis recommence à dribbler (ou dribble des deux mains simultanément).', active: true, grave: false },
+    { id: 'porter', cat: 'Violations', label: 'Porter le ballon', desc: 'Demi-rotation vers l\'avant', detail: 'La main passe sous le ballon pendant le dribble, ce qui interrompt le rebond naturel avant de repartir.', active: true, grave: false },
+    { id: 'sec3', cat: 'Violations', label: '3 secondes', desc: 'Bras tendu, 3 doigts', detail: 'Un attaquant reste plus de 3 secondes consécutives dans la zone restrictive (raquette) adverse lorsque son équipe contrôle le ballon en zone avant.', active: true, grave: false },
+    { id: 'sec5', cat: 'Violations', label: '5 secondes', desc: 'Montrer 5 doigts', detail: 'Un joueur étroitement marqué garde le ballon plus de 5 secondes sans passer, tirer ni dribbler (ou met plus de 5 secondes pour une remise en jeu).', active: false, grave: false },
+    { id: 'sec8', cat: 'Violations', label: '8 secondes', desc: 'Montrer 8 doigts', detail: 'L\'équipe en possession du ballon met plus de 8 secondes pour faire passer le ballon de sa zone arrière à sa zone avant.', active: false, grave: false },
+    { id: 'sec24', cat: 'Violations', label: '24 secondes', desc: 'Doigts touchant l\'épaule', detail: 'L\'équipe en attaque ne tente pas de tir touchant l\'arceau avant la fin des 24 secondes de possession.', active: false, grave: false },
+    { id: 'zone', cat: 'Violations', label: 'Retour en zone', desc: 'Index pointé en mouvement', detail: 'Après avoir franchi la ligne médiane en attaque, l\'équipe renvoie volontairement le ballon dans sa propre zone arrière.', active: true, grave: false },
+    { id: 'pied', cat: 'Violations', label: 'Pied intentionnel', desc: 'Doigt pointé vers le pied', detail: 'Un joueur frappe ou bloque volontairement le ballon avec le pied ou la jambe.', active: true, grave: false },
+    { id: 'sortie', cat: 'Violations', label: 'Sortie du ballon', desc: 'Doigt parallèle à la touche', detail: 'Le ballon ou le joueur qui le tient touche les lignes de touche ou de fond, ou l\'extérieur du terrain.', active: true, grave: false },
+    { id: 'tenir', cat: 'Fautes personnelles', label: 'Tenir', desc: 'Saisir le poignet vers le bas', detail: 'Contact personnel illégal avec un adversaire qui gêne sa liberté de mouvement en le retenant avec les mains ou les bras.', active: true, grave: false },
+    { id: 'pousser', cat: 'Fautes personnelles', label: 'Pousser / Charger', desc: 'Mouvement de poussée', detail: 'Un joueur déplace ou tente de déplacer par la force un adversaire, avec ou sans ballon.', active: true, grave: false },
+    { id: 'passage', cat: 'Fautes personnelles', label: 'Passage en force', desc: 'Poing dans la paume', detail: 'L\'attaquant fonce sur un défenseur déjà immobile et bien positionné sur ses deux appuis.', active: true, grave: false },
+    { id: 'mains', cat: 'Fautes personnelles', label: 'Usage illégal des mains', desc: 'Frapper le poignet', detail: 'Le défenseur tape sur les bras, les mains ou les poignets du porteur de balle en essayant d\'intercepter ou de contrer.', active: true, grave: false },
+    { id: 'blocage', cat: 'Fautes personnelles', label: 'Blocage / Écran illégal', desc: 'Mains sur les hanches', detail: 'Un joueur empêche la progression d\'un adversaire en se déplaçant lors d\'un écran ou en élargissant excessivement ses appuis.', active: true, grave: false },
+    { id: 'coude', cat: 'Fautes personnelles', label: 'Coup de coude', desc: 'Balancement du coude', detail: 'Balancement excessif des coudes qui heurte ou met en danger un adversaire proche.', active: false, grave: false },
+    { id: 'antisportive', cat: 'Fautes graves', label: 'Faute antisportive', desc: 'Poignet saisi au-dessus de la tête', detail: 'Contact jugé dur, excessif ou dangereux, ou contact sans intention légitime de jouer le ballon (par exemple pour casser une contre-attaque). Elle est plus lourde qu\'une faute personnelle classique et donne des lancers francs ainsi qu\'une possession/remise en jeu avantageuse à l\'adversaire.', active: true, grave: true },
+    { id: 'technique', cat: 'Fautes graves', label: 'Faute technique', desc: 'Former un T avec les mains', detail: 'Faute de comportement (souvent sans contact), comme contester une décision, manquer de respect à un arbitre, chambrer, simuler ou retarder le jeu. Elle s\'applique aux joueurs comme au banc/coach.', active: true, grave: true },
+    { id: 'disqualifiante', cat: 'Fautes graves', label: 'Faute disqualifiante', desc: 'Deux poings fermés levés', detail: 'Faute la plus grave, liée à un comportement extrêmement antisportif, violent ou flagrant (coup, bagarre, geste dangereux, attaque envers un adversaire, un officiel, un spectateur ou dégradation volontaire). Elle entraîne l\'exclusion immédiate pour le reste du match du joueur, remplaçant, coach ou membre du banc concerné.', active: true, grave: true }
+  ];
+
+  /* Audio Engine */
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function synthTone(type) {
+    try {
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      if (type === 'debut') {
+        const osc = ctx.createOscillator(), lfo = ctx.createOscillator(), lfoGain = ctx.createGain(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(2850, now);
+        lfo.type = 'sine'; lfo.frequency.setValueAtTime(28, now);
+        lfoGain.gain.setValueAtTime(160, now);
+        lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+        osc.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.04);
+        gain.gain.setValueAtTime(0.28, now + 0.48);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.62);
+        osc.start(now); lfo.start(now); osc.stop(now + 0.65); lfo.stop(now + 0.65);
+      } else if (type === 'panier') {
+        [0, 0.14].forEach((offset, idx) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(idx === 0 ? 784 : 1046.5, now + offset);
+          osc.connect(gain); gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0.24, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.008, now + offset + 0.18);
+          osc.start(now + offset); osc.stop(now + offset + 0.2);
+        });
+      } else if (type === 'fin') {
+        [145, 218, 290].forEach(freq => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+          osc.connect(gain); gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0.16, now); gain.gain.setValueAtTime(0.16, now + 0.95);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 1.15);
+          osc.start(now); osc.stop(now + 1.18);
+        });
+      } else if (type === 'decompte') {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(660, now);
+        osc.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.008, now + 0.12);
+        osc.start(now); osc.stop(now + 0.14);
+      } else {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'square'; osc.frequency.setValueAtTime(240, now);
+        osc.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.008, now + 0.28);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+    } catch (e) {}
+  }
+  function playSound(name) {
+    const audio = new Audio(name + '.mp3');
+    audio.volume = 0.85;
+    audio.play().catch(() => synthTone(name));
+  }
+
+  /* State */
+  function makeDefaultPlayers(clubIdx, count = 6) {
+    const arr = [];
+    for (let i = 1; i <= count; i++) {
+      arr.push({
+        id: `c${clubIdx}_p${i}_${Math.random().toString(36).slice(2,6)}`,
+        name: `Élève ${i}`,
+        color: COLORS[(i - 1) % COLORS.length],
+        team: i <= Math.ceil(count / 2) ? '1' : '2',
+        captain: i === 1 ? 'F' : (i === 2 ? 'G' : ''),
+        present: true
+      });
+    }
+    return arr;
+  }
+
+  function createDefaultState() {
+    const today = new Date().toISOString().slice(0, 10);
+    const tacEnabled = {};
+    TACTICAL_ITEMS.forEach(t => tacEnabled[t.key] = true);
+    return {
+      meta: { date: today, theme: 'Arbitrage et jeu collectif', format: 3, durationMin: 5, italianMode: true },
+      clubs: [
+        { id: 'club_1', name: 'Club A', players: makeDefaultPlayers(1, 6) },
+        { id: 'club_2', name: 'Club B', players: makeDefaultPlayers(2, 6) }
+      ],
+      params: {
+        shots: {
+          s1: { label: 'Planche + Arceau', pts: 1, active: true },
+          s2: { label: 'Tir à 2 pts', pts: 2, active: true },
+          s3: { label: 'Tir à 3 pts', pts: 3, active: true }
+        },
+        suddenDeath: {
+          made_1: { label: 'Panier Planche + Arceau', active: false, threshold: 5 },
+          made_2: { label: 'Panier à 2 pts', active: false, threshold: 3 },
+          made_3: { label: 'Panier à 3 pts', active: false, threshold: 2 },
+          foul_grave: { label: 'Faute grave', active: false, threshold: 2 }
+        },
+        tacticalEnabled: tacEnabled,
+        foulCriteria: JSON.parse(JSON.stringify(DEFAULT_FOULS))
+      },
+      rotations: [],
+      activeMatchId: null,
+      history: []
+    };
+  }
+
+  let state = loadState();
+  function loadState() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return createDefaultState();
+  }
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* Runtime */
+  let timerInterval = null;
+  let timerRunning = false;
+  let timeLeft = Math.round((state.meta.durationMin || 5) * 60);
+  let graceUntil = 0;
+  let selectedBenchPlayer = null;
+  let selectedTacKey = null;
+  let activeModalPlayer = null;
+  let pendingConfirmUndo = null;
+  let pendingConfirmOk = null;
+  let pendingFTContext = null;
+  let ftSelections = [];
+  let recentlyReturned = {};
+
+  let toastTimeout = null;
+  function showToast(msg, variant = '') {
+    const el = document.getElementById('center-toast');
+    el.textContent = msg;
+    el.className = 'center-toast show ' + variant;
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function getActiveMatch() {
+    if (!state.rotations.length) generateRotations(false);
+    let m = state.rotations.find(r => r.id === state.activeMatchId);
+    if (!m) {
+      m = state.rotations.find(r => r.status !== 'done') || state.rotations[0];
+      state.activeMatchId = m ? m.id : null;
+    }
+    return m;
+  }
+  function getClub(id) { return state.clubs.find(c => c.id === id); }
+
+  function ensureSlots(arr, fmt) {
+    const res = Array.isArray(arr) ? arr.slice(0, fmt) : [];
+    while (res.length < fmt) res.push(null);
+    return res;
+  }
+
+  function ensureMatchData(m) {
+    const fmt = Number(state.meta.format) || 3;
+    if (!m.half) m.half = 1;
+    if (!m.scores) m.scores = { h1: { A: 0, B: 0 }, h2: { A: 0, B: 0 } };
+    if (!m.teamFouls) m.teamFouls = { A: 0, B: 0 };
+    if (!m.onCourt) m.onCourt = { A: ensureSlots([], fmt), B: ensureSlots([], fmt) };
+    else {
+      m.onCourt.A = ensureSlots(m.onCourt.A, fmt);
+      m.onCourt.B = ensureSlots(m.onCourt.B, fmt);
+    }
+    if (!m.events) m.events = [];
+    if (!m.tactical) m.tactical = {};
+    if (!m.exclusions) m.exclusions = {};
+  }
+
+  function placePlayerInSlot(m, side, slotIdx, playerId) {
+    ensureMatchData(m);
+    // Remove player from any existing slot on that side first
+    m.onCourt[side] = m.onCourt[side].map(id => (id === playerId ? null : id));
+    m.onCourt[side][slotIdx] = playerId;
+    saveState();
+    renderCourtAndBenches();
+  }
+
+  function removePlayerFromCourt(m, side, playerId) {
+    ensureMatchData(m);
+    m.onCourt[side] = m.onCourt[side].map(id => (id === playerId ? null : id));
+    saveState();
+    renderCourtAndBenches();
+  }
+
+  function isPlayerEligibleForHalf(player, half) {
+    if (!state.meta.italianMode) return true;
+    return player.team === '12' || player.team === String(half);
+  }
+
+  function generateRotations(notify = true) {
+    const clubs = state.clubs;
+    if (clubs.length < 2) return;
+    const fmt = Number(state.meta.format) || 3;
+    const pairs = [];
+    const list = clubs.map(c => c.id);
+    if (list.length % 2 === 1) list.push(null);
+    const n = list.length;
+    for (let r = 0; r < n - 1; r++) {
+      for (let i = 0; i < n / 2; i++) {
+        const a = list[i], b = list[n - 1 - i];
+        if (a && b) {
+          const rest = clubs.filter(c => c.id !== a && c.id !== b).map(c => c.name);
+          pairs.push({
+            id: 'm_' + (pairs.length + 1) + '_' + Math.random().toString(36).slice(2,5),
+            clubA: a, clubB: b,
+            referees: rest.length ? rest.join(', ') : 'Auto-arbitrage',
+            status: 'pending', half: 1,
+            scores: { h1: { A: 0, B: 0 }, h2: { A: 0, B: 0 } },
+            teamFouls: { A: 0, B: 0 },
+            onCourt: { A: ensureSlots([], fmt), B: ensureSlots([], fmt) },
+            events: [], tactical: {}, exclusions: {}, specialEnd: ''
+          });
+        }
+      }
+      list.splice(1, 0, list.pop());
+    }
+    state.rotations = pairs;
+    state.activeMatchId = pairs[0]?.id || null;
+    resetTimerToDefault();
+    saveState();
+    renderAll();
+    if (notify) showToast(`${pairs.length} rencontre(s) générée(s) !`, 'green');
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+  }
+  function updateLockIndicator() {
+    const el = document.getElementById('match-lock-indicator');
+    if (timerRunning) { el.textContent = '🟢 Saisie active'; el.className = 'badge green'; }
+    else if (Date.now() < graceUntil) { el.textContent = '⏳ Délai de grâce (3s)'; el.className = 'badge orange'; }
+    else { el.textContent = '🔒 Chrono à l\'arrêt'; el.className = 'badge'; }
+  }
+  function canRecordAction() { return timerRunning || Date.now() < graceUntil; }
+
+  function startTimer() {
+    const m = getActiveMatch();
+    if (!m || m.status === 'done') { showToast('Toutes les rencontres sont terminées !', 'green'); return; }
+    if (timerRunning) return;
+    if (timeLeft <= 0) timeLeft = Math.round((state.meta.durationMin || 5) * 60);
+    timerRunning = true;
+    m.status = 'live';
+    playSound('debut');
+    updateLockIndicator();
+    renderTimerUI();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      ensureMatchData(m);
+      let needReRender = false;
+      Object.keys(m.exclusions).forEach(pid => {
+        const ex = m.exclusions[pid];
+        if (!ex.permanent && ex.remainingSec > 0) {
+          ex.remainingSec--;
+          needReRender = true;
+          if (ex.remainingSec === 0) {
+            delete m.exclusions[pid];
+            recentlyReturned[pid] = true;
+            playSound('panier');
+            setTimeout(() => { delete recentlyReturned[pid]; renderCourtAndBenches(); }, 1500);
+          }
+        }
+      });
+      if (needReRender) renderCourtAndBenches();
+
+      if (timeLeft <= 10 && timeLeft > 0) playSound('decompte');
+      const tabMatch = document.getElementById('tab-match');
+      if (timeLeft <= 3 && timeLeft > 0) tabMatch.classList.add('flash-red');
+      else tabMatch.classList.remove('flash-red');
+
+      if (timeLeft <= 0) {
+        pauseTimer();
+        tabMatch.classList.remove('flash-red');
+        playSound('fin');
+        graceUntil = Date.now() + 3000;
+        updateLockIndicator();
+        showToast('🔔 Buzzer ! Fin du temps réglementaire (3s de grâce)', 'red');
+        setTimeout(updateLockIndicator, 3100);
+      }
+      renderTimerUI();
+    }, 1000);
+  }
+
+  function pauseTimer() {
+    timerRunning = false; clearInterval(timerInterval); timerInterval = null;
+    document.getElementById('tab-match').classList.remove('flash-red');
+    renderTimerUI(); updateLockIndicator();
+  }
+  function resetTimerToDefault() {
+    pauseTimer(); timeLeft = Math.round((state.meta.durationMin || 5) * 60); graceUntil = 0;
+    renderTimerUI(); updateLockIndicator();
+  }
+  function renderTimerUI() {
+    const el = document.getElementById('timer-display');
+    el.textContent = formatTime(timeLeft);
+    el.className = 'timer-display' + (timerRunning ? (timeLeft <= 10 ? ' countdown' : ' running') : '');
+  }
+
+  function computePlayerStats(events, playerId) {
+    const st = { t1: 0, m1: 0, t2: 0, m2: 0, t3: 0, m3: 0, pts: 0, fouls: 0, graveFouls: 0 };
+    events.forEach(ev => {
+      if (ev.playerId !== playerId) return;
+      if (ev.type === 'miss_1' || ev.type === 'miss_ft') st.t1++;
+      if (ev.type === 'made_1' || ev.type === 'made_ft') { st.t1++; st.m1++; st.pts += ev.pts; }
+      if (ev.type === 'miss_2') st.t2++;
+      if (ev.type === 'made_2') { st.t2++; st.m2++; st.pts += ev.pts; }
+      if (ev.type === 'miss_3') st.t3++;
+      if (ev.type === 'made_3') { st.t3++; st.m3++; st.pts += ev.pts; }
+      if (ev.type === 'foul' || ev.type === 'foul_lf') st.fouls++;
+      if (ev.type === 'foul_grave') { st.fouls++; st.graveFouls++; }
+    });
+    st.totalShots = st.t1 + st.t2 + st.t3;
+    st.totalMade = st.m1 + st.m2 + st.m3;
+    return st;
+  }
+
+  /* Free Throw Modal */
+  function openFreeThrowModal(shootingSide, reason, defaultCount = 2) {
+    const m = getActiveMatch();
+    if (!m) return;
+    pauseTimer();
+    pendingFTContext = { shootingSide, reason };
+    const club = getClub(shootingSide === 'A' ? m.clubA : m.clubB);
+    document.getElementById('ft-reason').textContent = `${reason} — Lancers francs pour ${club.name}`;
+    const sel = document.getElementById('ft-shooter');
+    sel.innerHTML = '';
+    club.players.filter(p => p.present !== false).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id; opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+    document.getElementById('ft-count').value = String(defaultCount);
+    renderFTRows();
+    document.getElementById('ft-modal').classList.add('open');
+  }
+  function renderFTRows() {
+    const count = Number(document.getElementById('ft-count').value) || 2;
+    ftSelections = Array(count).fill('miss');
+    const cont = document.getElementById('ft-rows');
+    cont.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const row = document.createElement('div');
+      row.className = 'ft-row';
+      row.innerHTML = `<strong>Lancer franc #${i + 1}</strong><div style="display:flex;gap:6px;"><button class="btn secondary" data-val="miss">Manqué</button><button class="btn secondary" data-val="made">Réussi (+1)</button></div>`;
+      row.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          ftSelections[i] = b.dataset.val;
+          row.querySelectorAll('button').forEach(x => x.className = 'btn secondary');
+          b.className = b.dataset.val === 'made' ? 'btn green' : 'btn red';
+        };
+      });
+      cont.appendChild(row);
+    }
+  }
+  document.getElementById('ft-count').onchange = renderFTRows;
+  document.getElementById('ft-close').onclick = () => document.getElementById('ft-modal').classList.remove('open');
+  document.getElementById('ft-validate').onclick = () => {
+    const m = getActiveMatch();
+    if (!m || !pendingFTContext) return;
+    ensureMatchData(m);
+    const shooterId = document.getElementById('ft-shooter').value;
+    const side = pendingFTContext.shootingSide;
+    const hKey = m.half === 1 ? 'h1' : 'h2';
+    let madeCount = 0;
+    ftSelections.forEach(res => {
+      const pts = res === 'made' ? 1 : 0;
+      if (pts) madeCount++;
+      m.events.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2,5), half: m.half, side, playerId: shooterId, type: pts ? 'made_ft' : 'miss_ft', pts });
+      m.scores[hKey][side] += pts;
+    });
+    if (madeCount > 0) playSound('panier');
+    document.getElementById('ft-modal').classList.remove('open');
+    pendingFTContext = null;
+    saveState(); renderMatch();
+    showToast(`Lancers francs : ${madeCount}/${ftSelections.length} réussi(s) !`, madeCount > 0 ? 'green' : '');
+  };
+
+  function recordAction(side, playerId, actionType) {
+    if (!canRecordAction()) { showToast('Lancez le chrono pour saisir une action !', 'red'); return; }
+    const m = getActiveMatch();
+    if (!m) return;
+    ensureMatchData(m);
+    const club = getClub(side === 'A' ? m.clubA : m.clubB);
+    const oppSide = side === 'A' ? 'B' : 'A';
+    const player = club.players.find(p => p.id === playerId);
+    const tac = m.tactical[playerId] || 'none';
+
+    let pts = 0;
+    if (actionType === 'made_1') pts = state.params.shots.s1.pts;
+    if (actionType === 'made_2') pts = state.params.shots.s2.pts;
+    if (actionType === 'made_3') pts = state.params.shots.s3.pts;
+    if (pts > 0 && tac === 'bonus_double') pts *= 2;
+
+    m.events.push({ id: Date.now() + '_' + Math.random().toString(36).slice(2,5), half: m.half, side, playerId, type: actionType, pts });
+
+    const hKey = m.half === 1 ? 'h1' : 'h2';
+    if (pts > 0) { m.scores[hKey][side] += pts; playSound('panier'); showToast(`🏀 +${pts} pt(s) — ${player.name}`, 'green'); }
+    else if (actionType.startsWith('miss_')) showToast(`Tir manqué — ${player.name}`);
+    else if (actionType === 'foul' || actionType === 'foul_lf' || actionType === 'foul_grave') { m.teamFouls[side]++; playSound('faute'); }
+
+    const pStats = computePlayerStats(m.events, playerId);
+    let interruptMsg = '', triggerFTReason = '';
+
+    if (actionType === 'foul_lf') triggerFTReason = `Faute avec lancer franc commise par ${player.name}`;
+    else if (actionType === 'foul_grave') {
+      interruptMsg = `🟥 Faute grave de ${player.name}. Confirmer la sanction ?`;
+      triggerFTReason = `Faute grave commise par ${player.name}`;
+    } else if (actionType === 'foul') {
+      if (tac === 'malus_foulout') {
+        const mins = pStats.fouls;
+        m.exclusions[playerId] = { remainingSec: mins * 60, permanent: false };
+        interruptMsg = `⚖️ Malus tactique : ${player.name} sort ${mins} min (${pStats.fouls}e faute). Confirmer ?`;
+      } else if (pStats.fouls === 3) {
+        m.exclusions[playerId] = { remainingSec: 60, permanent: false };
+        interruptMsg = `⚠️ 3e faute individuelle pour ${player.name} : exclusion 1 minute. Confirmer ?`;
+      } else if (pStats.fouls === 4) {
+        m.exclusions[playerId] = { remainingSec: 120, permanent: false };
+        interruptMsg = `⚠️ 4e faute individuelle pour ${player.name} : exclusion 2 minutes. Confirmer ?`;
+      } else if (pStats.fouls >= 5) {
+        m.exclusions[playerId] = { remainingSec: 0, permanent: true };
+        interruptMsg = `🟥 5e faute pour ${player.name} : disqualification pour la fin de la rencontre. Confirmer ?`;
+      }
+      if (m.teamFouls[side] >= 4) triggerFTReason = `${m.teamFouls[side]}e faute d'équipe (${club.name}) — Pénalité 2 lancers francs`;
+    }
+
+    const sdCfg = state.params.suddenDeath[actionType];
+    if (sdCfg && sdCfg.active) {
+      const countSD = m.events.filter(e => e.half === m.half && e.side === side && e.type === actionType).length;
+      if (countSD >= sdCfg.threshold) {
+        m.specialEnd = `Mort subite : ${sdCfg.label} (${club.name})`;
+        interruptMsg = `💀 MORT SUBITE (${sdCfg.label}) déclenchée par ${club.name} (${countSD}/${sdCfg.threshold}) ! Mettre fin à la mi-temps ?`;
+      }
+    }
+
+    closeActionModal(); saveState(); renderMatch();
+    if (interruptMsg) {
+      pauseTimer();
+      openConfirmModal('Action décisive — Chrono en pause', interruptMsg, () => undoLastForSide(side), () => {
+        if (triggerFTReason) openFreeThrowModal(oppSide, triggerFTReason, 2);
+      });
+    } else if (triggerFTReason) openFreeThrowModal(oppSide, triggerFTReason, 2);
+  }
+
+  function undoLastForSide(side) {
+    const m = getActiveMatch();
+    if (!m) return;
+    ensureMatchData(m);
+    for (let i = m.events.length - 1; i >= 0; i--) {
+      if (m.events[i].side === side) {
+        const ev = m.events.splice(i, 1)[0];
+        const hKey = ev.half === 1 ? 'h1' : 'h2';
+        if (ev.pts > 0) m.scores[hKey][side] = Math.max(0, m.scores[hKey][side] - ev.pts);
+        if ((ev.type === 'foul' || ev.type === 'foul_lf' || ev.type === 'foul_grave') && ev.half === m.half) {
+          m.teamFouls[side] = Math.max(0, m.teamFouls[side] - 1);
+          delete m.exclusions[ev.playerId];
+        }
+        saveState(); renderMatch(); showToast('Dernière action annulée.'); return;
+      }
+    }
+    showToast('Aucune action à annuler.');
+  }
+
+  function endHalfOrMatch() {
+    const m = getActiveMatch();
+    if (!m) return;
+    pauseTimer();
+    const fmt = Number(state.meta.format) || 3;
+    if (state.meta.italianMode && m.half === 1) {
+      m.half = 2; m.teamFouls = { A: 0, B: 0 };
+      m.onCourt = { A: ensureSlots([], fmt), B: ensureSlots([], fmt) };
+      selectedBenchPlayer = null;
+      resetTimerToDefault(); saveState(); renderMatch();
+      showToast('Passage en 2e mi-temps (Équipe 2) — Fautes d\'équipe remises à 0 !', 'green');
+    } else {
+      m.status = 'done';
+      const idx = state.history.findIndex(h => h.id === m.id);
+      if (idx === -1) state.history.push(JSON.parse(JSON.stringify(m)));
+      else state.history[idx] = JSON.parse(JSON.stringify(m));
+      const next = state.rotations.find(r => r.status !== 'done');
+      state.activeMatchId = next ? next.id : m.id;
+      selectedBenchPlayer = null;
+      resetTimerToDefault(); saveState(); renderAll();
+      showToast(next ? 'Rencontre enregistrée ! Passage au match suivant.' : '🎉 Toutes les rencontres sont terminées !', 'green');
+    }
+  }
+
+  /* Render Match */
+  function renderMatch() {
+    const m = getActiveMatch();
+    if (!m) return;
+    ensureMatchData(m);
+    const clubA = getClub(m.clubA), clubB = getClub(m.clubB);
+    if (!clubA || !clubB) return;
+
+    document.getElementById('sb-name-a').textContent = clubA.name;
+    document.getElementById('sb-name-b').textContent = clubB.name;
+    const eqLabel = state.meta.italianMode ? `Éq. ${m.half}` : 'Club';
+    document.getElementById('sb-eq-a').textContent = eqLabel;
+    document.getElementById('sb-eq-b').textContent = eqLabel;
+    document.getElementById('sb-score-a').textContent = m.scores.h1.A + m.scores.h2.A;
+    document.getElementById('sb-score-b').textContent = m.scores.h1.B + m.scores.h2.B;
+
+    const fA = document.getElementById('sb-fouls-a');
+    fA.textContent = `Fautes: ${m.teamFouls.A}` + (m.teamFouls.A >= 4 ? ' (2 LF)' : '');
+    fA.className = 'foul-pill' + (m.teamFouls.A >= 4 ? ' bonus' : (m.teamFouls.A === 3 ? ' warn' : ''));
+    const fB = document.getElementById('sb-fouls-b');
+    fB.textContent = `Fautes: ${m.teamFouls.B}` + (m.teamFouls.B >= 4 ? ' (2 LF)' : '');
+    fB.className = 'foul-pill' + (m.teamFouls.B >= 4 ? ' bonus' : (m.teamFouls.B === 3 ? ' warn' : ''));
+
+    document.getElementById('sb-half').textContent = state.meta.italianMode ? `MT ${m.half}` : 'Match';
+    document.getElementById('sb-format').textContent = `${state.meta.format}v${state.meta.format}`;
+    document.getElementById('sb-sd-badge').style.display = Object.values(state.params.suddenDeath).some(x => x.active) ? 'inline-block' : 'none';
+    document.getElementById('btn-end-half').textContent = (state.meta.italianMode && m.half === 1) ? 'Fin MT1 → MT2' : 'Fin Match';
+
+    renderCourtAndBenches();
+    renderTimerUI();
+    updateLockIndicator();
+  }
+
+  function createPlayerCardEl(player, side, m, isOnCourt) {
+    const st = computePlayerStats(m.events, player.id);
+    const excl = m.exclusions[player.id];
+    const tacObj = TACTICAL_ITEMS.find(t => t.key === m.tactical[player.id]);
+    const eligible = isPlayerEligibleForHalf(player, m.half);
+
+    const card = document.createElement('div');
+    let cls = 'player-card';
+    if (!isOnCourt && !eligible) cls += ' disabled-team';
+    if (excl) {
+      cls += ' excluded';
+      if (!excl.permanent && excl.remainingSec <= 5 && excl.remainingSec > 0) cls += ' excl-warning';
+    } else if (recentlyReturned[player.id]) {
+      cls += ' excl-return';
+    }
+    if (selectedBenchPlayer && selectedBenchPlayer.playerId === player.id) cls += ' selected';
+    card.className = cls;
+    card.style.borderLeftColor = player.color;
+    card.draggable = !isOnCourt && !excl && eligible;
+
+    if (!isOnCourt && !excl && eligible) {
+      card.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({ side, playerId: player.id }));
+      });
+    }
+
+    const sashHtml = player.captain
+      ? `<svg class="captain-sash" viewBox="0 0 24 24"><polygon points="0,0 24,0 24,24" fill="#1d4ed8"/><polygon points="6,0 24,0 24,18" fill="#fff"/><polygon points="12,0 24,0 24,12" fill="#dc2626"/></svg>`
+      : '';
+    const tacHtml = tacObj ? `<div class="tactical-badge ${tacObj.kind}" title="${tacObj.label}">${tacObj.icon}</div>` : '';
+    const foulClass = st.fouls >= 3 ? 'p-stat-foul danger' : (st.fouls > 0 ? 'p-stat-foul' : '');
+    const graveHtml = st.graveFouls > 0 ? `<span class="p-grave-badge" title="Fautes graves">${st.graveFouls}</span>` : '';
+    const exclHtml = excl ? `<span class="p-excl-badge">${excl.permanent ? 'OUT' : formatTime(excl.remainingSec)}</span>` : '';
+    const subBtnHtml = isOnCourt ? `<button class="p-sub-btn" title="Remplacer / Retour au banc">🔄</button>` : '';
+
+    card.innerHTML = `
+      ${sashHtml}${tacHtml}
+      <div class="p-name">${player.name}</div>
+      <div class="p-stats"><span>T:${st.totalShots}</span><span>P:${st.totalMade}</span><span class="${foulClass}">F:${st.fouls}</span>${graveHtml}</div>
+      ${exclHtml}${subBtnHtml}
+    `;
+
+    if (isOnCourt) {
+      card.querySelector('.p-sub-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        removePlayerFromCourt(m, side, player.id);
+      });
+    }
+
+    card.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isOnCourt && !eligible) {
+        showToast(`${player.name} joue en Équipe ${player.team} (grisé pour la MT ${m.half}).`);
+        return;
+      }
+      if (excl) { showToast(`${player.name} est exclu(e) (${excl.permanent ? 'Fin de match' : formatTime(excl.remainingSec)}).`, 'red'); return; }
+      if (isOnCourt) {
+        if (selectedBenchPlayer && selectedBenchPlayer.side === side) {
+          // Direct swap if a bench player is selected!
+          const slotIdx = m.onCourt[side].indexOf(player.id);
+          if (slotIdx !== -1) {
+            placePlayerInSlot(m, side, slotIdx, selectedBenchPlayer.playerId);
+            selectedBenchPlayer = null;
+            return;
+          }
+        }
+        openActionModal(side, player.id);
+      } else {
+        selectedBenchPlayer = (selectedBenchPlayer && selectedBenchPlayer.playerId === player.id) ? null : { side, playerId: player.id };
+        renderCourtAndBenches();
+      }
+    });
+    return card;
+  }
+
+  function renderCourtAndBenches() {
+    const m = getActiveMatch();
+    if (!m) return;
+    ensureMatchData(m);
+    const fmt = Number(state.meta.format) || 3;
+    const roles = ROLE_NAMES[fmt] || ROLE_NAMES[3];
+
+    ['A', 'B'].forEach(side => {
+      const club = getClub(side === 'A' ? m.clubA : m.clubB);
+      const benchList = document.getElementById('bench-list-' + side.toLowerCase());
+      const courtEl = document.getElementById('court-' + side.toLowerCase());
+      document.getElementById('bench-title-' + side.toLowerCase()).textContent = `Banc ${club.name}`;
+
+      // Show ALL present players not currently on court (ineligible ones are greyed out)
+      const presentPlayers = club.players.filter(p => p.present !== false);
+      const onCourtIds = m.onCourt[side];
+      const benchPlayers = presentPlayers.filter(p => !onCourtIds.includes(p.id));
+      document.getElementById('bench-count-' + side.toLowerCase()).textContent = benchPlayers.length;
+
+      benchList.innerHTML = '';
+      benchPlayers.forEach(p => benchList.appendChild(createPlayerCardEl(p, side, m, false)));
+
+      courtEl.innerHTML = '';
+      for (let i = 0; i < fmt; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'slot-zone';
+        const pid = onCourtIds[i];
+        if (selectedBenchPlayer && selectedBenchPlayer.side === side) slot.classList.add('highlight');
+
+        slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('highlight'); });
+        slot.addEventListener('dragleave', () => slot.classList.remove('highlight'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault(); slot.classList.remove('highlight');
+          try {
+            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+            if (data.side === side && data.playerId) {
+              placePlayerInSlot(m, side, i, data.playerId);
+              selectedBenchPlayer = null;
+            }
+          } catch (err) {}
+        });
+        slot.addEventListener('click', () => {
+          if (selectedBenchPlayer && selectedBenchPlayer.side === side) {
+            placePlayerInSlot(m, side, i, selectedBenchPlayer.playerId);
+            selectedBenchPlayer = null;
+          }
+        });
+
+        const roleTag = document.createElement('div');
+        roleTag.className = 'slot-role-tag';
+        roleTag.textContent = roles[i] || `Poste ${i + 1}`;
+        slot.appendChild(roleTag);
+
+        if (pid) {
+          const p = club.players.find(x => x.id === pid);
+          if (p) slot.appendChild(createPlayerCardEl(p, side, m, true));
+        } else {
+          const empty = document.createElement('span');
+          empty.className = 'slot-empty-label';
+          empty.textContent = '+ Placer';
+          slot.appendChild(empty);
+        }
+        courtEl.appendChild(slot);
+      }
+    });
+  }
+
+  /* Modals */
+  function openActionModal(side, playerId) {
+    const m = getActiveMatch();
+    const club = getClub(side === 'A' ? m.clubA : m.clubB);
+    const player = club.players.find(p => p.id === playerId);
+    activeModalPlayer = { side, playerId };
+    document.getElementById('am-player-name').textContent = `${player.name} (${club.name})`;
+
+    const tacKey = m.tactical[playerId];
+    const tacObj = TACTICAL_ITEMS.find(t => t.key === tacKey);
+    const tacEl = document.getElementById('am-tactical-info');
+    if (tacObj) { tacEl.style.display = 'block'; tacEl.textContent = `${tacObj.icon} Équilibrage actif : ${tacObj.label}`; }
+    else tacEl.style.display = 'none';
+
+    const container = document.getElementById('am-buttons');
+    container.innerHTML = '';
+    const locked = !canRecordAction();
+
+    [{ key: 's1', miss: 'miss_1', made: 'made_1' }, { key: 's2', miss: 'miss_2', made: 'made_2' }, { key: 's3', miss: 'miss_3', made: 'made_3' }].forEach(s => {
+      const cfg = state.params.shots[s.key];
+      if (!cfg.active) return;
+      const blocked2 = (s.key === 's2' && tacKey === 'malus_no2');
+      const btnMiss = document.createElement('button');
+      btnMiss.className = 'act-btn miss'; btnMiss.disabled = locked || blocked2;
+      btnMiss.innerHTML = `<span>Tir manqué</span><small>${cfg.label}</small>`;
+      btnMiss.onclick = () => recordAction(side, playerId, s.miss);
+
+      const btnMade = document.createElement('button');
+      btnMade.className = 'act-btn made'; btnMade.disabled = locked || blocked2;
+      const ptsDisp = tacKey === 'bonus_double' ? cfg.pts * 2 : cfg.pts;
+      btnMade.innerHTML = `<span>Panier (+${ptsDisp})</span><small>${cfg.label}</small>`;
+      btnMade.onclick = () => recordAction(side, playerId, s.made);
+      container.appendChild(btnMiss); container.appendChild(btnMade);
+    });
+
+    const btnFoul = document.createElement('button');
+    btnFoul.className = 'act-btn foul'; btnFoul.disabled = locked;
+    btnFoul.innerHTML = `<span>⚠️ Faute courante</span><small>Violation / Personnelle</small>`;
+    btnFoul.onclick = () => recordAction(side, playerId, 'foul');
+
+    const btnGrave = document.createElement('button');
+    btnGrave.className = 'act-btn grave'; btnGrave.disabled = locked;
+    btnGrave.innerHTML = `<span>🟥 Faute grave</span><small>Antisportive / Tech. / Disq.</small>`;
+    btnGrave.onclick = () => recordAction(side, playerId, 'foul_grave');
+
+    const btnFoulLF = document.createElement('button');
+    btnFoulLF.className = 'act-btn foul-lf'; btnFoulLF.disabled = locked;
+    btnFoulLF.innerHTML = `<span>🏀 Faute avec lancer franc</span><small>Faute sur tir — Ouvre la fenêtre lancers francs</small>`;
+    btnFoulLF.onclick = () => recordAction(side, playerId, 'foul_lf');
+
+    container.appendChild(btnFoul); container.appendChild(btnGrave); container.appendChild(btnFoulLF);
+    document.getElementById('action-modal').classList.add('open');
+  }
+  function closeActionModal() { document.getElementById('action-modal').classList.remove('open'); activeModalPlayer = null; }
+
+  function openConfirmModal(title, message, onUndo, onOk = null) {
+    document.getElementById('cm-title').textContent = title;
+    document.getElementById('cm-message').textContent = message;
+    pendingConfirmUndo = onUndo;
+    pendingConfirmOk = onOk;
+    document.getElementById('confirm-modal').classList.add('open');
+  }
+
+  /* Render Groupe */
+  function renderGroupe() {
+    document.getElementById('meta-date').value = state.meta.date;
+    document.getElementById('meta-theme').value = state.meta.theme;
+    document.getElementById('meta-format').value = String(state.meta.format);
+    document.getElementById('meta-duration-min').value = state.meta.durationMin;
+    document.getElementById('chk-italian').checked = state.meta.italianMode;
+
+    const addClubBtn = document.getElementById('btn-add-club');
+    addClubBtn.disabled = state.clubs.length >= 4;
+    addClubBtn.textContent = state.clubs.length >= 4 ? 'Max 4 clubs atteint' : '+ Ajouter un club';
+
+    const container = document.getElementById('clubs-container');
+    container.innerHTML = '';
+    state.clubs.forEach((club, cIdx) => {
+      const box = document.createElement('div');
+      box.className = 'card'; box.style.background = '#0f172a';
+      let rows = '';
+      club.players.forEach((p, pIdx) => {
+        rows += `
+          <div style="display:flex;gap:4px;align-items:center;margin-bottom:5px;flex-wrap:wrap;opacity:${p.present===false?'0.45':'1'};">
+            <input type="checkbox" ${p.present!==false?'checked':''} data-c="${cIdx}" data-p="${pIdx}" class="p-pres-inp" title="Présent aujourd'hui">
+            <input type="color" value="${p.color}" data-c="${cIdx}" data-p="${pIdx}" class="p-col-inp" style="width:26px;height:26px;border:none;background:none;cursor:pointer;">
+            <input type="text" value="${p.name}" data-c="${cIdx}" data-p="${pIdx}" class="p-name-inp" style="flex:1;min-width:84px;padding:4px 6px;">
+            <select data-c="${cIdx}" data-p="${pIdx}" class="p-team-inp" style="padding:4px;">
+              <option value="1" ${p.team==='1'?'selected':''}>Éq. 1</option>
+              <option value="2" ${p.team==='2'?'selected':''}>Éq. 2</option>
+              <option value="12" ${p.team==='12'?'selected':''}>Éq. 1&2</option>
+            </select>
+            <select data-c="${cIdx}" data-p="${pIdx}" class="p-cap-inp" style="padding:4px;">
+              <option value="" ${!p.captain?'selected':''}>—</option>
+              <option value="F" ${p.captain==='F'?'selected':''}>🎗️ Cap F</option>
+              <option value="G" ${p.captain==='G'?'selected':''}>🎗️ Cap G</option>
+            </select>
+            ${club.players.length > 6 ? `<button class="icon-btn danger p-del-btn" data-c="${cIdx}" data-p="${pIdx}">✕</button>` : ''}
+          </div>
+        `;
+      });
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <input type="text" value="${club.name}" data-c="${cIdx}" class="club-name-inp" style="font-weight:800;flex:1;">
+          ${club.players.length < 10 ? `<button class="icon-btn add-p-btn" data-c="${cIdx}">+ Élève</button>` : ''}
+        </div>
+        <div>${rows}</div>
+      `;
+      container.appendChild(box);
+    });
+
+    container.querySelectorAll('.club-name-inp').forEach(inp => inp.onchange = () => { state.clubs[inp.dataset.c].name = inp.value; saveState(); renderMatch(); renderBilan(); });
+    container.querySelectorAll('.p-pres-inp').forEach(inp => inp.onchange = () => { state.clubs[inp.dataset.c].players[inp.dataset.p].present = inp.checked; saveState(); renderGroupe(); renderMatch(); renderParam(); });
+    container.querySelectorAll('.p-name-inp').forEach(inp => inp.onchange = () => { state.clubs[inp.dataset.c].players[inp.dataset.p].name = inp.value; saveState(); renderMatch(); });
+    container.querySelectorAll('.p-col-inp').forEach(inp => inp.onchange = () => { state.clubs[inp.dataset.c].players[inp.dataset.p].color = inp.value; saveState(); renderMatch(); });
+    container.querySelectorAll('.p-team-inp').forEach(inp => inp.onchange = () => { state.clubs[inp.dataset.c].players[inp.dataset.p].team = inp.value; saveState(); renderMatch(); });
+    container.querySelectorAll('.p-cap-inp').forEach(inp => {
+      inp.onchange = () => {
+        const club = state.clubs[inp.dataset.c];
+        const val = inp.value;
+        if (val === 'F' || val === 'G') club.players.forEach((pl, idx) => { if (idx !== Number(inp.dataset.p) && pl.captain === val) pl.captain = ''; });
+        club.players[inp.dataset.p].captain = val;
+        saveState(); renderGroupe(); renderMatch();
+      };
+    });
+    container.querySelectorAll('.add-p-btn').forEach(btn => {
+      btn.onclick = () => {
+        const c = state.clubs[btn.dataset.c];
+        if (c.players.length < 10) {
+          c.players.push({ id: `c${btn.dataset.c}_p${Date.now()}`, name: `Élève ${c.players.length + 1}`, color: COLORS[c.players.length % COLORS.length], team: '2', captain: '', present: true });
+          saveState(); renderGroupe(); renderMatch(); renderParam();
+        }
+      };
+    });
+    container.querySelectorAll('.p-del-btn').forEach(btn => {
+      btn.onclick = () => { state.clubs[btn.dataset.c].players.splice(btn.dataset.p, 1); saveState(); renderGroupe(); renderMatch(); renderParam(); };
+    });
+
+    const tbody = document.getElementById('rotations-tbody');
+    tbody.innerHTML = '';
+    const doneCount = state.rotations.filter(r => r.status === 'done').length;
+    const allDone = state.rotations.length > 0 && doneCount === state.rotations.length;
+    const banner = document.getElementById('rotation-status-banner');
+    banner.className = allDone ? 'rotation-banner done' : 'rotation-banner';
+    banner.textContent = allDone
+      ? `✅ Rotation terminée (${doneCount}/${state.rotations.length}). Utilisez le Bilan pour rejouer une rencontre ou réinitialisez.`
+      : `Progression : ${doneCount} / ${state.rotations.length} rencontre(s) terminée(s).`;
+
+    state.rotations.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      const statusLabel = r.status === 'done' ? '✅ Terminé' : (r.id === state.activeMatchId ? '🟠 En cours' : '⏳ En attente');
+      tr.innerHTML = `<td>${idx + 1}</td><td><strong>${getClub(r.clubA)?.name || '?'}</strong> vs <strong>${getClub(r.clubB)?.name || '?'}</strong></td><td>${r.referees}</td><td>${statusLabel}</td><td><button class="btn secondary" ${r.status === 'done' ? 'disabled' : ''}>Ouvrir</button></td>`;
+      tr.querySelector('button').onclick = () => { state.activeMatchId = r.id; resetTimerToDefault(); saveState(); switchTab('match'); renderMatch(); };
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* Render Param */
+  function renderParam() {
+    const grid = document.getElementById('param-shots-grid');
+    grid.innerHTML = '';
+    Object.keys(state.params.shots).forEach(k => {
+      const s = state.params.shots[k];
+      const div = document.createElement('div');
+      div.className = 'param-box' + (s.active ? '' : ' inactive');
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${s.label}</strong><button class="icon-btn" data-toggle="${k}">${s.active ? '🟢 Actif' : '⚪ Masqué'}</button></div>
+        <div class="stepper"><button data-minus="${k}">−</button><span>${s.pts} pt${s.pts > 1 ? 's' : ''}</span><button data-plus="${k}">+</button></div>
+      `;
+      div.querySelector(`[data-toggle="${k}"]`).onclick = () => { s.active = !s.active; saveState(); renderParam(); };
+      div.querySelector(`[data-minus="${k}"]`).onclick = () => { s.pts = Math.max(1, s.pts - 1); saveState(); renderParam(); };
+      div.querySelector(`[data-plus="${k}"]`).onclick = () => { s.pts = Math.min(10, s.pts + 1); saveState(); renderParam(); };
+      grid.appendChild(div);
+    });
+
+    const sdGrid = document.getElementById('param-sd-grid');
+    sdGrid.innerHTML = '';
+    Object.keys(state.params.suddenDeath).forEach(k => {
+      const sd = state.params.suddenDeath[k];
+      const div = document.createElement('div');
+      div.className = 'param-box ' + (sd.active ? 'sd-active' : 'inactive');
+      div.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><strong style="font-size:var(--fs-xs);">${sd.label}</strong><button class="icon-btn" data-sdt="${k}">${sd.active ? '💀 Actif' : '⚪ Off'}</button></div>
+        <div class="stepper"><button data-sdm="${k}">−</button><span>Seuil : ${sd.threshold}</span><button data-sdp="${k}">+</button></div>
+      `;
+      div.querySelector(`[data-sdt="${k}"]`).onclick = () => { sd.active = !sd.active; saveState(); renderParam(); renderMatch(); };
+      div.querySelector(`[data-sdm="${k}"]`).onclick = () => { sd.threshold = Math.max(1, sd.threshold - 1); saveState(); renderParam(); };
+      div.querySelector(`[data-sdp="${k}"]`).onclick = () => { sd.threshold = Math.min(20, sd.threshold + 1); saveState(); renderParam(); };
+      sdGrid.appendChild(div);
+    });
+
+    const m = getActiveMatch();
+    if (m) {
+      ensureMatchData(m);
+      const usedKeys = Object.values(m.tactical).filter(Boolean);
+      const pool = document.getElementById('tac-pool');
+      pool.innerHTML = '';
+      TACTICAL_ITEMS.forEach(item => {
+        const isEnabled = state.params.tacticalEnabled[item.key] !== false;
+        const isUsed = usedKeys.includes(item.key);
+        const chip = document.createElement('div');
+        chip.className = `tac-chip ${item.kind}` + (!isEnabled ? ' disabled-opt' : '') + (isUsed ? ' used' : '') + (selectedTacKey === item.key ? ' selected-chip' : '');
+        chip.draggable = isEnabled && !isUsed;
+        chip.innerHTML = `<span>${item.icon} ${item.label}</span><button class="toggle-mini">${isEnabled ? 'ON' : 'OFF'}</button>`;
+        chip.querySelector('.toggle-mini').onclick = (e) => {
+          e.stopPropagation();
+          state.params.tacticalEnabled[item.key] = !isEnabled;
+          if (selectedTacKey === item.key) selectedTacKey = null;
+          saveState(); renderParam();
+        };
+        if (isEnabled && !isUsed) {
+          chip.addEventListener('dragstart', e => e.dataTransfer.setData('text/tac', item.key));
+          chip.addEventListener('click', () => { selectedTacKey = (selectedTacKey === item.key) ? null : item.key; renderParam(); });
+        }
+        pool.appendChild(chip);
+      });
+
+      const wrapper = document.getElementById('tac-clubs-wrapper');
+      wrapper.innerHTML = '';
+      state.clubs.forEach(club => {
+        const presentPlayers = club.players.filter(p => p.present !== false);
+        const title = document.createElement('div');
+        title.className = 'foul-cat-title';
+        title.textContent = `${club.name} (${presentPlayers.length} présents)`;
+        wrapper.appendChild(title);
+
+        const pGrid = document.createElement('div');
+        pGrid.className = 'tac-players-grid';
+        presentPlayers.forEach(p => {
+          const drop = document.createElement('div');
+          drop.className = 'tac-player-drop';
+          const assignedObj = TACTICAL_ITEMS.find(t => t.key === m.tactical[p.id]);
+
+          drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+          drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+          drop.addEventListener('drop', e => {
+            e.preventDefault(); drop.classList.remove('over');
+            const key = e.dataTransfer.getData('text/tac');
+            if (key && !Object.values(m.tactical).includes(key)) { m.tactical[p.id] = key; saveState(); renderParam(); renderMatch(); }
+          });
+          drop.addEventListener('click', () => {
+            if (selectedTacKey && !Object.values(m.tactical).includes(selectedTacKey)) {
+              m.tactical[p.id] = selectedTacKey; selectedTacKey = null; saveState(); renderParam(); renderMatch();
+            }
+          });
+
+          const previewCard = document.createElement('div');
+          previewCard.className = 'player-card';
+          previewCard.style.borderLeftColor = p.color;
+          previewCard.innerHTML = `
+            ${assignedObj ? `<div class="tactical-badge ${assignedObj.kind}">${assignedObj.icon}</div>` : ''}
+            <div class="p-name">${p.name}</div>
+            <div class="p-stats"><span>Éq.${p.team}</span></div>
+          `;
+          drop.appendChild(previewCard);
+
+          if (assignedObj) {
+            const remBtn = document.createElement('button');
+            remBtn.className = 'icon-btn'; remBtn.style.fontSize = '0.68rem';
+            remBtn.textContent = `✕ ${assignedObj.icon} ${assignedObj.label}`;
+            remBtn.onclick = (e) => { e.stopPropagation(); delete m.tactical[p.id]; saveState(); renderParam(); renderMatch(); };
+            drop.appendChild(remBtn);
+          }
+          pGrid.appendChild(drop);
+        });
+        wrapper.appendChild(pGrid);
+      });
+    }
+
+    const fCont = document.getElementById('foul-categories-container');
+    fCont.innerHTML = '';
+    ['Violations', 'Fautes personnelles', 'Fautes graves'].forEach(cat => {
+      const h = document.createElement('div');
+      h.className = 'foul-cat-title'; h.textContent = cat;
+      fCont.appendChild(h);
+      const fg = document.createElement('div');
+      fg.className = 'foul-grid';
+      state.params.foulCriteria.filter(f => f.cat === cat).forEach(fc => {
+        const card = document.createElement('div');
+        card.className = 'foul-card' + (fc.grave ? ' grave' : '') + (fc.active ? '' : ' inactive');
+        card.innerHTML = `
+          ${gestureSVG(fc.id)}
+          <div class="foul-info"><strong>${fc.active ? '✓ ' : ''}${fc.label}</strong><small>${fc.desc}</small></div>
+          <button class="info-circle-btn" title="Détail de la faute">i</button>
+        `;
+        card.onclick = () => { fc.active = !fc.active; saveState(); renderParam(); };
+        card.querySelector('.info-circle-btn').onclick = (e) => {
+          e.stopPropagation();
+          document.getElementById('fi-title').textContent = fc.label;
+          document.getElementById('fi-svg').innerHTML = gestureSVG(fc.id);
+          document.getElementById('fi-gesture').textContent = `Geste d'arbitrage : ${fc.desc}`;
+          document.getElementById('fi-desc').textContent = fc.detail || fc.desc;
+          document.getElementById('foul-info-modal').classList.add('open');
+        };
+        fg.appendChild(card);
+      });
+      fCont.appendChild(fg);
+    });
+  }
+
+  /* Render Bilan */
+  function renderBilan() {
+    const matches = state.rotations;
+    const cTbody = document.getElementById('bilan-clubs-tbody');
+    cTbody.innerHTML = '';
+    state.clubs.forEach(c => {
+      let played = 0, wins = 0, pts = 0, fouls = 0;
+      matches.forEach(m => {
+        if (m.clubA !== c.id && m.clubB !== c.id) return;
+        ensureMatchData(m);
+        const side = m.clubA === c.id ? 'A' : 'B', opp = side === 'A' ? 'B' : 'A';
+        const sMe = m.scores.h1[side] + m.scores.h2[side], sOpp = m.scores.h1[opp] + m.scores.h2[opp];
+        if (m.status === 'done') { played++; if (sMe > sOpp) wins++; }
+        pts += sMe;
+        fouls += m.events.filter(e => e.side === side && (e.type === 'foul' || e.type === 'foul_lf' || e.type === 'foul_grave')).length;
+      });
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><strong>${c.name}</strong></td><td>${played}</td><td>${wins}</td><td>${pts}</td><td>${fouls}</td>`;
+      cTbody.appendChild(tr);
+    });
+
+    const filterSel = document.getElementById('bilan-filter-match');
+    const prevVal = filterSel.value;
+    filterSel.innerHTML = '<option value="all">Cumul de toutes les rencontres</option>';
+    matches.forEach((m, i) => {
+      const opt = document.createElement('option');
+      opt.value = m.id; opt.textContent = `Match ${i + 1} : ${getClub(m.clubA)?.name} vs ${getClub(m.clubB)?.name}`;
+      filterSel.appendChild(opt);
+    });
+    if ([...filterSel.options].some(o => o.value === prevVal)) filterSel.value = prevVal;
+
+    const selectedMatches = filterSel.value === 'all' ? matches : matches.filter(m => m.id === filterSel.value);
+    const allEvents = selectedMatches.flatMap(m => m.events || []);
+
+    const pTbody = document.getElementById('bilan-players-tbody');
+    pTbody.innerHTML = '';
+    state.clubs.forEach(c => {
+      c.players.forEach(p => {
+        const st = computePlayerStats(allEvents, p.id);
+        const ratio = st.totalShots > 0 ? Math.round((st.totalMade / st.totalShots) * 100) + '%' : '—';
+        const foulClass = st.fouls >= 3 ? 'grp-foul cell-foul-danger' : (st.fouls > 0 ? 'grp-foul cell-foul-warn' : 'grp-foul');
+        const tacBadges = selectedMatches.map(m => {
+          const obj = TACTICAL_ITEMS.find(t => t.key === (m.tactical && m.tactical[p.id]));
+          return obj ? `${obj.icon} ${obj.label}` : '';
+        }).filter(Boolean);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${c.name}</td>
+          <td style="text-align:left;font-weight:700;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${p.color};margin-right:5px;"></span>${p.name}</td>
+          <td>${tacBadges.length ? tacBadges[0] : '—'}</td>
+          <td class="grp-shot">${st.t1} / ${st.t2} / ${st.t3}</td>
+          <td class="grp-made">${st.totalMade} (${st.pts} pts)</td>
+          <td class="${foulClass}">${st.fouls >= 3 ? '⚠️ ' : ''}${st.fouls}${st.graveFouls ? ` <span class="p-grave-badge">${st.graveFouls}</span>` : ''}</td>
+          <td><button class="ratio-btn">${ratio}</button></td>
+        `;
+        tr.querySelector('.ratio-btn').onclick = () => {
+          document.getElementById('rm-title').textContent = `Détail des tirs — ${p.name}`;
+          document.getElementById('rm-body').innerHTML = `
+            <table>
+              <thead><tr><th>Type</th><th>Paniers / Tirs</th><th>Réussite</th></tr></thead>
+              <tbody>
+                <tr><td>Planche + Arceau / LF</td><td>${st.m1} / ${st.t1}</td><td>${st.t1 ? Math.round(st.m1/st.t1*100)+'%' : '—'}</td></tr>
+                <tr><td>Tir à 2 pts</td><td>${st.m2} / ${st.t2}</td><td>${st.t2 ? Math.round(st.m2/st.t2*100)+'%' : '—'}</td></tr>
+                <tr><td>Tir à 3 pts</td><td>${st.m3} / ${st.t3}</td><td>${st.t3 ? Math.round(st.m3/st.t3*100)+'%' : '—'}</td></tr>
+              </tbody>
+            </table>
+          `;
+          document.getElementById('ratio-modal').classList.add('open');
+        };
+        pTbody.appendChild(tr);
+      });
+    });
+
+    const hTbody = document.getElementById('bilan-history-tbody');
+    hTbody.innerHTML = '';
+    matches.forEach((m, i) => {
+      ensureMatchData(m);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>#${i+1} ${getClub(m.clubA)?.name || '?'} vs ${getClub(m.clubB)?.name || '?'}</strong></td>
+        <td>${m.scores.h1.A} - ${m.scores.h1.B}</td>
+        <td>${m.scores.h2.A} - ${m.scores.h2.B}</td>
+        <td><strong>${m.scores.h1.A + m.scores.h2.A} - ${m.scores.h1.B + m.scores.h2.B}</strong></td>
+        <td class="${m.specialEnd ? 'cell-purple' : ''}">${m.specialEnd || (m.status === 'done' ? 'Terminé' : 'En cours')}</td>
+        <td><button class="btn secondary">Rejouer la rencontre</button></td>
+      `;
+      tr.querySelector('button').onclick = () => {
+        const fmt = Number(state.meta.format) || 3;
+        m.status = 'live'; m.half = 1; m.scores = { h1: { A: 0, B: 0 }, h2: { A: 0, B: 0 } };
+        m.teamFouls = { A: 0, B: 0 }; m.events = []; m.exclusions = {}; m.specialEnd = '';
+        m.onCourt = { A: ensureSlots([], fmt), B: ensureSlots([], fmt) };
+        state.activeMatchId = m.id; resetTimerToDefault(); saveState(); switchTab('match'); renderAll();
+        showToast('Rencontre réinitialisée pour être rejouée.', 'green');
+      };
+      hTbody.appendChild(tr);
+    });
+  }
+
+  function exportCSV() {
+    const rows = [['Date','Thème','Club','Élève','Tirs_1pt_LF','Paniers_1pt_LF','Tirs_2pts','Paniers_2pts','Tirs_3pts','Paniers_3pts','Points','Fautes','Fautes_Graves','Réussite_%']];
+    const allEvents = state.rotations.flatMap(m => m.events || []);
+    state.clubs.forEach(c => {
+      c.players.forEach(p => {
+        const st = computePlayerStats(allEvents, p.id);
+        const ratio = st.totalShots > 0 ? Math.round((st.totalMade / st.totalShots) * 100) : 0;
+        rows.push([state.meta.date, state.meta.theme, c.name, p.name, st.t1, st.m1, st.t2, st.m2, st.t3, st.m3, st.pts, st.fouls, st.graveFouls, ratio]);
+      });
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `basket_eps_${state.meta.date}.csv`; a.click();
+    showToast('Export CSV téléchargé !', 'green');
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+    if (tabName === 'groupe') renderGroupe();
+    if (tabName === 'param') renderParam();
+    if (tabName === 'bilan') renderBilan();
+    if (tabName === 'match') renderMatch();
+  }
+  function renderAll() { renderMatch(); renderGroupe(); renderParam(); renderBilan(); }
+
+  /* Bindings */
+  document.querySelectorAll('.nav-tab').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+  document.getElementById('btn-play').onclick = startTimer;
+  document.getElementById('btn-pause').onclick = pauseTimer;
+  document.getElementById('btn-reset-timer').onclick = resetTimerToDefault;
+  document.getElementById('btn-extra').onclick = () => { timeLeft += 10; renderTimerUI(); showToast('+10 secondes !'); };
+  document.getElementById('btn-end-half').onclick = endHalfOrMatch;
+  document.getElementById('undo-a').onclick = () => undoLastForSide('A');
+  document.getElementById('undo-b').onclick = () => undoLastForSide('B');
+
+  document.getElementById('am-close').onclick = closeActionModal;
+  document.getElementById('am-cancel').onclick = closeActionModal;
+  document.getElementById('am-to-bench').onclick = () => {
+    if (!activeModalPlayer) return;
+    removePlayerFromCourt(getActiveMatch(), activeModalPlayer.side, activeModalPlayer.playerId);
+    closeActionModal();
+  };
+  document.getElementById('cm-ok').onclick = () => {
+    document.getElementById('confirm-modal').classList.remove('open');
+    const cb = pendingConfirmOk; pendingConfirmUndo = null; pendingConfirmOk = null;
+    if (cb) cb();
+  };
+  document.getElementById('cm-undo').onclick = () => {
+    document.getElementById('confirm-modal').classList.remove('open');
+    const cb = pendingConfirmUndo; pendingConfirmUndo = null; pendingConfirmOk = null;
+    if (cb) cb();
+  };
+  document.getElementById('fi-close').onclick = () => document.getElementById('foul-info-modal').classList.remove('open');
+  document.getElementById('rm-close').onclick = () => document.getElementById('ratio-modal').classList.remove('open');
+
+  document.getElementById('meta-date').onchange = e => { state.meta.date = e.target.value; saveState(); };
+  document.getElementById('meta-theme').onchange = e => { state.meta.theme = e.target.value; saveState(); };
+  document.getElementById('meta-format').onchange = e => { state.meta.format = Number(e.target.value); saveState(); renderMatch(); };
+  document.getElementById('meta-duration-min').onchange = e => { state.meta.durationMin = Math.max(1, Number(e.target.value) || 5); resetTimerToDefault(); saveState(); };
+  document.getElementById('chk-italian').onchange = e => { state.meta.italianMode = e.target.checked; saveState(); renderMatch(); };
+  document.getElementById('btn-add-club').onclick = () => {
+    if (state.clubs.length >= 4) return;
+    const idx = state.clubs.length + 1;
+    state.clubs.push({ id: 'club_' + Date.now(), name: `Club ${String.fromCharCode(64 + idx)}`, players: makeDefaultPlayers(idx, 6) });
+    saveState(); renderGroupe(); renderParam();
+  };
+  document.getElementById('btn-gen-rotations').onclick = () => generateRotations(true);
+  document.getElementById('bilan-filter-match').onchange = renderBilan;
+  document.getElementById('btn-export-csv').onclick = exportCSV;
+  document.getElementById('btn-reset-all').onclick = () => {
+    if (confirm('Réinitialiser toutes les données locales ?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      generateRotations(false);
+      resetTimerToDefault();
+      renderAll();
+      showToast('Application réinitialisée.');
+    }
+  };
+
+  if (!state.rotations.length) generateRotations(false);
+  renderAll();
+})();
+</script>
+</body>
+</html>
